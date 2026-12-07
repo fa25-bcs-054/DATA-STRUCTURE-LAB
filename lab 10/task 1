@@ -1,0 +1,128 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Patient {
+    string name;
+    int priority;
+};
+
+class Hospital {
+    Patient H[50];
+    int size;
+
+public:
+    Hospital() {
+        size = 0;
+    }
+
+    void insert(Patient p) {
+        if (size == 50) {
+            cout << "Queue is full!\n";
+            return;
+        }
+
+        H[size] = p;
+        int i = size;
+        size++;
+
+        // Shift Up
+        while (i > 0 && H[(i - 1) / 2].priority < H[i].priority) {
+            swap(H[(i - 1) / 2], H[i]);
+            i = (i - 1) / 2;
+        }
+    }
+
+    void shiftDown(int i) {
+        int largest = i;
+        int left = 2 * i + 1;
+        int right = 2 * i + 2;
+
+        if (left < size &&
+            H[left].priority > H[largest].priority)
+            largest = left;
+
+        if (right < size &&
+            H[right].priority > H[largest].priority)
+            largest = right;
+
+        if (largest != i) {
+            swap(H[i], H[largest]);
+            shiftDown(largest);
+        }
+    }
+
+    void servePatient() {
+        if (size == 0) {
+            cout << "No patients available!\n";
+            return;
+        }
+
+        cout << "Patient served: " << H[0].name << endl;
+
+        H[0] = H[size - 1];
+        size--;
+
+        if (size > 0)
+            shiftDown(0);
+    }
+
+    void display() {
+        if (size == 0) {
+            cout << "No patients registered!\n";
+            return;
+        }
+
+        cout << "\nRegistered Patients:\n";
+
+        for (int i = 0; i < size; i++) {
+            cout << H[i].name
+                 << " - Priority: " << H[i].priority << endl;
+        }
+    }
+};
+
+int main() {
+    Hospital h;
+    Patient p;
+    int choice, condition;
+
+    do {
+        cout << "\n--- Hospital Registration System ---\n";
+        cout << "1. Register Patient\n";
+        cout << "2. Serve Patient\n";
+        cout << "3. Display Patients\n";
+        cout << "0. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            cout << "Enter patient name: ";
+            cin >> p.name;
+
+            cout << "Select condition:\n";
+            cout << "1. Normal\n";
+            cout << "2. Serious\n";
+            cout << "3. Critical\n";
+            cout << "Enter priority: ";
+            cin >> condition;
+
+            if (condition >= 1 && condition <= 3) {
+                p.priority = condition;
+                h.insert(p);
+                cout << "Patient registered successfully!\n";
+            } else {
+                cout << "Invalid priority!\n";
+            }
+        }
+        else if (choice == 2) {
+            h.servePatient();
+        }
+        else if (choice == 3) {
+            h.display();
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
