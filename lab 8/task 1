@@ -1,0 +1,131 @@
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+struct Node {
+    int data, ht;
+    Node *left, *right;
+};
+
+int height(Node *T) {
+    if (T == NULL)
+        return 0;
+
+    return 1 + max(height(T->left), height(T->right));
+}
+
+int BF(Node *T) {
+    if (T == NULL)
+        return 0;
+
+    return height(T->left) - height(T->right);
+}
+
+// Right Rotation
+Node* rotateright(Node *x) {
+    Node *y = x->left;
+    Node *temp = y->right;
+
+    y->right = x;
+    x->left = temp;
+
+    x->ht = height(x);
+    y->ht = height(y);
+
+    return y;
+}
+
+// Left Rotation
+Node* rotateleft(Node *x) {
+    Node *y = x->right;
+    Node *temp = y->left;
+
+    y->left = x;
+    x->right = temp;
+
+    x->ht = height(x);
+    y->ht = height(y);
+
+    return y;
+}
+
+// LL Rotation
+Node* LL(Node *T) {
+    return rotateright(T);
+}
+
+// RR Rotation
+Node* RR(Node *T) {
+    return rotateleft(T);
+}
+
+// LR Rotation
+Node* LR(Node *T) {
+    T->left = rotateleft(T->left);
+    return rotateright(T);
+}
+
+// RL Rotation
+Node* RL(Node *T) {
+    T->right = rotateright(T->right);
+    return rotateleft(T);
+}
+
+// Insert Node
+Node* insert(Node *T, int x) {
+    if (T == NULL) {
+        T = new Node;
+        T->data = x;
+        T->left = NULL;
+        T->right = NULL;
+        T->ht = 1;
+        return T;
+    }
+
+    if (x < T->data)
+        T->left = insert(T->left, x);
+    else if (x > T->data)
+        T->right = insert(T->right, x);
+    else
+        return T;
+
+    T->ht = height(T);
+
+    int balance = BF(T);
+
+    if (balance > 1 && x < T->left->data)
+        return LL(T);
+
+    if (balance < -1 && x > T->right->data)
+        return RR(T);
+
+    if (balance > 1 && x > T->left->data)
+        return LR(T);
+
+    if (balance < -1 && x < T->right->data)
+        return RL(T);
+
+    return T;
+}
+
+void preorder(Node *T) {
+    if (T != NULL) {
+        cout << T->data << " ";
+        preorder(T->left);
+        preorder(T->right);
+    }
+}
+
+int main() {
+    Node *root = NULL;
+
+    root = insert(root, 30);
+    root = insert(root, 10);
+    root = insert(root, 20);
+
+    cout << "Root after rotation: " << root->data;
+    cout << "\nPreorder: ";
+    preorder(root);
+
+    return 0;
+}
