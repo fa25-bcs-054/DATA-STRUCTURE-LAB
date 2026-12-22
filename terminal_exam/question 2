@@ -1,0 +1,131 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+const int SIZE = 7;
+
+struct Node {
+    int key;
+    Node* next;
+};
+
+class HashTable {
+    Node* table[SIZE];
+
+    int hashFunction(int key) {
+        return key % SIZE;
+    }
+
+public:
+    HashTable() {
+        for (int i = 0; i < SIZE; i++)
+            table[i] = NULL;
+    }
+
+    // new keys are added at the end of the chain
+    void insertKey(int key) {
+        int index = hashFunction(key);
+        Node* n = new Node;
+        n->key = key;
+        n->next = NULL;
+
+        if (table[index] == NULL) {
+            table[index] = n;
+            return;
+        }
+        Node* temp = table[index];
+        while (temp->next != NULL)
+            temp = temp->next;
+        temp->next = n;
+    }
+
+    bool searchKey(int key) {
+        Node* temp = table[hashFunction(key)];
+        while (temp != NULL) {
+            if (temp->key == key)
+                return true;
+            temp = temp->next;
+        }
+        return false;
+    }
+
+    bool deleteKey(int key) {
+        int index = hashFunction(key);
+        Node* current = table[index];
+        Node* previous = NULL;
+
+        while (current != NULL && current->key != key) {
+            previous = current;
+            current = current->next;
+        }
+        if (current == NULL)
+            return false;
+
+        // if it is the first node, the head of the chain changes
+        if (previous == NULL)
+            table[index] = current->next;
+        else
+            previous->next = current->next;
+
+        delete current;
+        return true;
+    }
+
+    void display() {
+        for (int i = 0; i < SIZE; i++) {
+            cout << "[" << i << "] -> ";
+            Node* temp = table[i];
+            while (temp != NULL) {
+                cout << temp->key << " -> ";
+                temp = temp->next;
+            }
+            cout << "NULL" << endl;
+        }
+    }
+
+    int getIndex(int key) {
+        return hashFunction(key);
+    }
+
+    ~HashTable() {
+        for (int i = 0; i < SIZE; i++) {
+            while (table[i] != NULL) {
+                Node* temp = table[i];
+                table[i] = table[i]->next;
+                delete temp;
+            }
+        }
+    }
+};
+
+int main() {
+    ifstream file("terminal_data.txt");
+    if (!file) {
+        cout << "Could not open terminal_data.txt" << endl;
+        return 1;
+    }
+
+    HashTable h;
+    int value;
+    while (file >> value)
+        h.insertKey(value);
+    file.close();
+
+    cout << "Hash table:" << endl;
+    h.display();
+
+    cout << endl;
+    if (h.searchKey(73))
+        cout << "Key 73 found at index " << h.getIndex(73) << endl;
+    else
+        cout << "Key 73 not found" << endl;
+
+    if (h.deleteKey(29))
+        cout << "Key 29 deleted from index " << h.getIndex(29) << endl;
+    else
+        cout << "Key 29 not found" << endl;
+
+    cout << "\nHash table after deletion:" << endl;
+    h.display();
+    return 0;
+}
